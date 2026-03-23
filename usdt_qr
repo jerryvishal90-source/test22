@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+  <title>Meye Payment</title>
+
+  <script src="https://unpkg.com/ethers@5.7.2/dist/ethers.min.js"></script>
+
+</head>
+
+<body style="font-family: Arial; text-align: center; margin-top: 100px;">
+
+
+
+  <h2>Send 10 USDT</h2>
+
+  <button onclick="connectWallet()">Connect Wallet</button>
+
+  <br><br>
+
+  <button onclick="sendUSDT()">Send 10 USDT</button>
+
+
+
+  <script>
+
+    let signer;
+
+
+
+    const USDT = "0xdAC17F958D2ee523a2206206994597C13D831ec7";
+
+    const RECEIVER = "0x5a7156E386c625B08F2fC1966aeA46b7787C054D";
+
+
+
+    async function connectWallet() {
+
+      if (window.ethereum) {
+
+        const provider = new ethers.providers.Web3Provider(window.ethereum);
+
+        await provider.send("eth_requestAccounts", []);
+
+        signer = provider.getSigner();
+
+        alert("Wallet connected");
+
+      } else {
+
+        alert("Please use Trust Wallet / MetaMask");
+
+      }
+
+    }
+
+
+
+    async function sendUSDT() {
+
+      if (!signer) {
+
+        alert("Connect wallet first");
+
+        return;
+
+      }
+
+
+
+      const usdtAbi = [
+
+        "function transfer(address to, uint amount) returns (bool)"
+
+      ];
+
+
+
+      const contract = new ethers.Contract(USDT, usdtAbi, signer);
+
+
+
+      try {
+
+        const tx = await contract.transfer(
+
+          RECEIVER,
+
+          10000000 // 10 USDT (6 decimals)
+
+        );
+
+
+
+        alert("Transaction sent: " + tx.hash);
+
+      } catch (err) {
+
+        console.log(err);
+
+        alert("Transaction failed");
+
+      }
+
+    }
+
+  </script>
+
+
+
+</body>
+
+</html>
